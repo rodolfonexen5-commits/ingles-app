@@ -1,0 +1,289 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Nunito:wght@400;600;700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --cafe:       #5C3D2E;
+  --cafe-claro: #8B5E3C;
+  --crema:      #FDF6EC;
+  --crema-oscura: #F2E8D9;
+  --dorado:     #D4921A;
+  --dorado-claro: #F5C842;
+  --verde:      #2D6A4F;
+  --verde-claro: #52B788;
+  --texto:      #2C1A0E;
+  --texto-suave: #6B4C35;
+  --blanco:     #FFFFFF;
+  --sombra:     rgba(92, 61, 46, 0.12);
+  --radio:      16px;
+  --radio-grande: 24px;
+}
+
+html { font-size: 18px; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--crema);
+  color: var(--texto);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.app-container {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--blanco);
+  box-shadow: 0 0 40px var(--sombra);
+}
+
+/* ── Tipografía ── */
+h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--cafe);
+  line-height: 1.25;
+}
+
+h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--cafe);
+}
+
+h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cafe);
+}
+
+p { font-size: 1rem; color: var(--texto-suave); line-height: 1.7; }
+
+/* ── Botones ── */
+.btn-principal {
+  display: block;
+  width: 100%;
+  padding: 18px 24px;
+  background: var(--cafe);
+  color: var(--crema);
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radio);
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s, transform 0.1s;
+  min-height: 60px;
+}
+
+.btn-principal:hover  { background: var(--cafe-claro); }
+.btn-principal:active { transform: scale(0.98); }
+
+.btn-secundario {
+  display: block;
+  width: 100%;
+  padding: 16px 24px;
+  background: transparent;
+  color: var(--cafe);
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 2px solid var(--cafe);
+  border-radius: var(--radio);
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s;
+  min-height: 56px;
+}
+
+.btn-secundario:hover { background: var(--crema-oscura); }
+
+.btn-opcion {
+  display: block;
+  width: 100%;
+  padding: 18px 20px;
+  background: var(--crema);
+  color: var(--texto);
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 2px solid var(--crema-oscura);
+  border-radius: var(--radio);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  min-height: 60px;
+  line-height: 1.4;
+}
+
+.btn-opcion:hover    { border-color: var(--cafe-claro); background: var(--crema-oscura); }
+.btn-opcion.elegido  { border-color: var(--cafe); background: var(--crema-oscura); font-weight: 700; }
+
+/* ── Tarjetas ── */
+.tarjeta {
+  background: var(--crema);
+  border-radius: var(--radio-grande);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.tarjeta-verde {
+  background: #EAF4EE;
+  border-radius: var(--radio-grande);
+  padding: 24px;
+  margin-bottom: 16px;
+  border-left: 4px solid var(--verde-claro);
+}
+
+/* ── Progreso ── */
+.barra-progreso {
+  width: 100%;
+  height: 8px;
+  background: var(--crema-oscura);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.barra-progreso-fill {
+  height: 100%;
+  background: var(--dorado);
+  border-radius: 99px;
+  transition: width 0.5s ease;
+}
+
+/* ── Página base ── */
+.pagina {
+  padding: 32px 24px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pagina-header {
+  margin-bottom: 32px;
+}
+
+.pagina-contenido {
+  flex: 1;
+}
+
+.pagina-footer {
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Icono grande ── */
+.icono-grande {
+  font-size: 3.5rem;
+  line-height: 1;
+  margin-bottom: 16px;
+  display: block;
+}
+
+/* ── Chip / etiqueta ── */
+.chip {
+  display: inline-block;
+  padding: 4px 14px;
+  background: var(--crema-oscura);
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 99px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.chip-verde {
+  background: #EAF4EE;
+  color: var(--verde);
+}
+
+.chip-dorado {
+  background: #FDF3DC;
+  color: #8B5E0A;
+}
+
+/* ── Separador ── */
+.separador {
+  border: none;
+  border-top: 1px solid var(--crema-oscura);
+  margin: 24px 0;
+}
+
+/* ── Ejercicio ── */
+.ejercicio-caja {
+  background: var(--blanco);
+  border: 2px solid var(--crema-oscura);
+  border-radius: var(--radio-grande);
+  padding: 28px 24px;
+  margin-bottom: 20px;
+}
+
+.ejercicio-pregunta {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--texto);
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+.opciones-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Feedback ── */
+.feedback-correcto {
+  background: #EAF4EE;
+  border: 2px solid var(--verde-claro);
+  border-radius: var(--radio);
+  padding: 16px 20px;
+  color: var(--verde);
+  font-weight: 700;
+  font-size: 1rem;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.feedback-incorrecto {
+  background: #FDF3DC;
+  border: 2px solid var(--dorado-claro);
+  border-radius: var(--radio);
+  padding: 16px 20px;
+  color: #7A4F0A;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+/* ── Animaciones ── */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.aparecer {
+  animation: aparecer 0.35s ease forwards;
+}
+
+/* ── Accesibilidad ── */
+button:focus-visible {
+  outline: 3px solid var(--dorado);
+  outline-offset: 3px;
+}
