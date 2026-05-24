@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { supabase } from '../supabase'
 
 const ejercicios = [
   {
@@ -10,7 +11,7 @@ const ejercicios = [
       { es: '🌅 Buenos días',   en: 'Good morning',   pronuncia: 'GOOD MOR-ning' },
       { es: '☀️ Buenas tardes', en: 'Good afternoon', pronuncia: 'GOOD AF-ter-noon' },
       { es: '🌙 Buenas noches', en: 'Good evening',   pronuncia: 'GOOD IVE-ning' },
-      { es: '😊 Hola',         en: 'Hello / Hi',      pronuncia: 'HE-llo / Jai' },
+      { es: '😊 Hola',          en: 'Hello / Hi',     pronuncia: 'HE-llo / Jai' },
     ],
     nota: '💡 "Hi" es más informal, como decir "Qué onda" en lugar de "Hola".',
   },
@@ -62,23 +63,44 @@ export default function Sesion({ irA, perfil }) {
   const [terminado, setTerminado] = useState(false)
 
   const ejercicio = ejercicios[indice]
-  const progreso = Math.round(((indice) / TOTAL) * 100)
+  const progreso = Math.round((indice / TOTAL) * 100)
+  const usuarioId = perfil?.usuarioId || null
 
-  const elegir = (opcion) => {
+  const guardarProgreso = async (ejercicioId, correcto) => {
+    if (!usuarioId) return
+    await supabase.from('progreso').insert([{
+      usuario_id:   usuarioId,
+      modulo:       'bloque0_modulo1',
+      ejercicio_id: ejercicioId,
+      correcto,
+    }])
+  }
+
+  const guardarSesion = async (completada) => {
+    if (!usuarioId) return
+    await supabase.from('sesiones').insert([{
+      usuario_id: usuarioId,
+      modulo:     'bloque0_modulo1',
+      completada,
+    }])
+  }
+
+  const elegir = async (opcion) => {
     if (mostrarFeedback) return
     setRespuesta(opcion)
     setMostrarFeedback(true)
-    if (opcion === ejercicio.correcta) {
-      setCorrectas(c => c + 1)
-    }
+    const correcto = opcion === ejercicio.correcta
+    if (correcto) setCorrectas(c => c + 1)
+    await guardarProgreso(ejercicio.id, correcto)
   }
 
-  const siguiente = () => {
+  const siguiente = async () => {
     setRespuesta(null)
     setMostrarFeedback(false)
     if (indice < TOTAL - 1) {
       setIndice(indice + 1)
     } else {
+      await guardarSesion(true)
       setTerminado(true)
     }
   }
@@ -86,11 +108,8 @@ export default function Sesion({ irA, perfil }) {
   const saltar = () => {
     setRespuesta(null)
     setMostrarFeedback(false)
-    if (indice < TOTAL - 1) {
-      setIndice(indice + 1)
-    } else {
-      setTerminado(true)
-    }
+    if (indice < TOTAL - 1) setIndice(indice + 1)
+    else setTerminado(true)
   }
 
   /* ── Pantalla de cierre ── */
@@ -160,7 +179,6 @@ export default function Sesion({ irA, perfil }) {
 
         <div className="pagina-contenido">
           <h2 style={{ marginBottom: 20 }}>{ejercicio.titulo}</h2>
-
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {ejercicio.contenido.map((item, i) => (
               <div
@@ -179,7 +197,6 @@ export default function Sesion({ irA, perfil }) {
               </div>
             ))}
           </div>
-
           {ejercicio.nota && (
             <div className="tarjeta-verde" style={{ marginTop: 16 }}>
               <p style={{ color: 'var(--verde)', fontSize: '0.95rem' }}>{ejercicio.nota}</p>
@@ -196,15 +213,13 @@ export default function Sesion({ irA, perfil }) {
     )
   }
 
-  /* ── Pantalla de ejercicio de selección ── */
+  /* ── Pantalla de ejercicio ── */
   return (
     <div className="pagina aparecer">
       <div className="pagina-header">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <span className="chip">{ejercicio.fase}</span>
-          <span style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>
-            {indice} de {TOTAL - 1}
-          </span>
+          <span style={{ fontSize: '0.85rem', color: 'var(--texto-suave)' }}>{indice} de {TOTAL - 1}</span>
         </div>
         <div className="barra-progreso">
           <div className="barra-progreso-fill" style={{ width: `${progreso}%` }} />

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { supabase } from '../supabase'
 
 const preguntas = [
   {
@@ -6,11 +7,11 @@ const preguntas = [
     texto: '¿Por qué quieres aprender inglés?',
     subtexto: 'No hay respuesta mala. Cualquier razón es válida.',
     opciones: [
-      { valor: 'familia',    etiqueta: '👨‍👩‍👧 Para comunicarme con mi familia' },
-      { valor: 'trabajo',    etiqueta: '💼 Para mi trabajo' },
-      { valor: 'viajes',     etiqueta: '✈️ Para viajar' },
-      { valor: 'medico',     etiqueta: '🏥 Para entenderme con médicos' },
-      { valor: 'personal',   etiqueta: '⭐ Por superación personal' },
+      { valor: 'familia',  etiqueta: '👨‍👩‍👧 Para comunicarme con mi familia' },
+      { valor: 'trabajo',  etiqueta: '💼 Para mi trabajo' },
+      { valor: 'viajes',   etiqueta: '✈️ Para viajar' },
+      { valor: 'medico',   etiqueta: '🏥 Para entenderme con médicos' },
+      { valor: 'personal', etiqueta: '⭐ Por superación personal' },
     ],
   },
   {
@@ -29,10 +30,10 @@ const preguntas = [
     texto: '¿Alguna vez estudiaste inglés antes?',
     subtexto: 'Esto nos ayuda a saber por dónde empezar contigo.',
     opciones: [
-      { valor: 'nunca',    etiqueta: '❌ Nunca he estudiado inglés' },
-      { valor: 'escuela',  etiqueta: '🏫 Un poco en la escuela, hace mucho' },
-      { valor: 'algo',     etiqueta: '📚 Sé algunas palabras y frases' },
-      { valor: 'basico',   etiqueta: '💬 Puedo tener conversaciones muy básicas' },
+      { valor: 'nunca',   etiqueta: '❌ Nunca he estudiado inglés' },
+      { valor: 'escuela', etiqueta: '🏫 Un poco en la escuela, hace mucho' },
+      { valor: 'algo',    etiqueta: '📚 Sé algunas palabras y frases' },
+      { valor: 'basico',  etiqueta: '💬 Puedo tener conversaciones muy básicas' },
     ],
   },
   {
@@ -40,10 +41,10 @@ const preguntas = [
     texto: '¿Qué es lo que más te cuesta trabajo en inglés?',
     subtexto: 'O lo que más te gustaría mejorar.',
     opciones: [
-      { valor: 'entender',  etiqueta: '👂 Entender cuando alguien habla en inglés' },
-      { valor: 'hablar',    etiqueta: '🗣 Atreverme a hablar en inglés' },
-      { valor: 'leer',      etiqueta: '📖 Leer textos en inglés' },
-      { valor: 'todo',      etiqueta: '🌀 Todo me cuesta trabajo igual' },
+      { valor: 'entender', etiqueta: '👂 Entender cuando alguien habla en inglés' },
+      { valor: 'hablar',   etiqueta: '🗣 Atreverme a hablar en inglés' },
+      { valor: 'leer',     etiqueta: '📖 Leer textos en inglés' },
+      { valor: 'todo',     etiqueta: '🌀 Todo me cuesta trabajo igual' },
     ],
   },
 ]
@@ -53,14 +54,11 @@ export default function Diagnostico({ irA }) {
   const [respuestas, setRespuestas] = useState({})
   const [elegido, setElegido] = useState(null)
   const [terminado, setTerminado] = useState(false)
+  const [guardando, setGuardando] = useState(false)
 
   const pregunta = preguntas[preguntaActual]
 
-  const elegirOpcion = (valor) => {
-    setElegido(valor)
-  }
-
-  const siguiente = () => {
+  const siguiente = async () => {
     if (!elegido) return
     const nuevasRespuestas = { ...respuestas, [pregunta.id]: elegido }
     setRespuestas(nuevasRespuestas)
@@ -70,8 +68,32 @@ export default function Diagnostico({ irA }) {
       setPreguntaActual(preguntaActual + 1)
     } else {
       setTerminado(true)
+      setGuardando(true)
+
+      // Guardar usuario en Supabase
+      const { data, error } = await supabase
+        .from('usuarios')
+        .insert([{
+          motivacion:         nuevasRespuestas.motivacion,
+          tiempo_disponible:  nuevasRespuestas.tiempo,
+          experiencia:        nuevasRespuestas.experiencia,
+          dificultad:         nuevasRespuestas.dificultad,
+        }])
+        .select()
+
+      setGuardando(false)
+
+      if (error) {
+        console.error('Error guardando usuario:', error)
+      }
+
+      const usuarioId = data?.[0]?.id || null
+
       setTimeout(() => {
-        irA('sesion', { diagnostico: nuevasRespuestas })
+        irA('sesion', {
+          diagnostico: nuevasRespuestas,
+          usuarioId,
+        })
       }, 2200)
     }
   }
@@ -81,7 +103,7 @@ export default function Diagnostico({ irA }) {
       <div className="pagina aparecer" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
         <span className="icono-grande">🎉</span>
         <h2 style={{ marginBottom: 12 }}>¡Listo! Ya sabemos por dónde empezar</h2>
-        <p>Preparando tu primera lección personalizada…</p>
+        <p>{guardando ? 'Guardando tu perfil…' : 'Preparando tu primera lección personalizada…'}</p>
         <div style={{ marginTop: 32 }}>
           <div className="barra-progreso">
             <div className="barra-progreso-fill" style={{ width: '100%', transition: 'width 2s ease' }} />
@@ -109,13 +131,12 @@ export default function Diagnostico({ irA }) {
       <div className="pagina-contenido aparecer" key={preguntaActual}>
         <h2 style={{ marginBottom: 8 }}>{pregunta.texto}</h2>
         <p style={{ marginBottom: 24, fontSize: '0.95rem' }}>{pregunta.subtexto}</p>
-
         <div className="opciones-lista">
           {pregunta.opciones.map((op) => (
             <button
               key={op.valor}
               className={`btn-opcion ${elegido === op.valor ? 'elegido' : ''}`}
-              onClick={() => elegirOpcion(op.valor)}
+              onClick={() => setElegido(op.valor)}
             >
               {op.etiqueta}
             </button>
